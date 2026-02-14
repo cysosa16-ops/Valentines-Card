@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine's Love Letter</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Playfair+Display&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin:0;
+    font-family: 'Playfair Display', serif;
+    background: linear-gradient(#ffdde1, #ee9ca7);
+    overflow-x:hidden;
+    text-align:center;
+}
+
+/* Falling Hearts */
+.heart {
+    position: fixed;
+    color: rgba(255,0,100,0.6);
+    animation: fall linear infinite;
+}
+@keyframes fall {
+    from { transform: translateY(-10vh); }
+    to { transform: translateY(110vh); }
+}
+
+/* Envelope */
+.envelope {
+    width: 300px;
+    height: 200px;
+    background: #fff;
+    margin: 30px auto;
+    position: relative;
+    cursor: pointer;
+    border-radius: 10px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.2);
+}
+.flap {
+    position:absolute;
+    top:0;
+    width:100%;
+    height:100px;
+    background:#ff6f91;
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    transition:0.8s;
+}
+.open .flap {
+    transform: rotateX(180deg);
+    transform-origin: top;
+}
+.message {
+    display:none;
+    padding:20px;
+    font-family: 'Dancing Script', cursive;
+    font-size:24px;
+    color:#c2185b;
+}
+.open .message {
+    display:block;
+}
+
+/* Buttons */
+button {
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    border-radius:20px;
+    background:#c2185b;
+    color:white;
+    cursor:pointer;
+}
+
+/* Gallery */
+.gallery {
+    border:10px solid pink;
+    padding:10px;
+    margin:20px;
+}
+.gallery img {
+    width:100px;
+    margin:5px;
+    border-radius:10px;
+}
+
+/* Countdown */
+#countdown {
+    font-size:20px;
+    margin:15px;
+}
+
+/* Map */
+#map {
+    width:90%;
+    height:300px;
+    margin:20px auto;
+}
+
+/* Wax Seals */
+.seals span {
+    font-size:30px;
+    cursor:pointer;
+    margin:5px;
+}
+.selected {
+    border:2px solid red;
+    border-radius:50%;
+}
+</style>
+</head>
+
+<body>
+
+<h1>💖 Our Love Letter 💖</h1>
+
+<div id="countdown"></div>
+
+<textarea id="userMessage" placeholder="Type your love message here..." rows="4" cols="40"></textarea><br>
+
+<div class="envelope" onclick="openEnvelope()" id="envelope">
+    <div class="flap"></div>
+    <div class="message" id="displayMessage"></div>
+</div>
+
+<button onclick="generatePoem()">Generate Secret Romantic Poem</button>
+<p id="poem"></p>
+
+<button onclick="toggleMusic()">🎵 Toggle Piano</button>
+<audio id="music" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-love.mp3">
+</audio>
+
+<h2>📸 Our Memories</h2>
+<div class="gallery" id="gallery"></div>
+<input type="file" multiple onchange="loadImages(event)">
+
+<h2>🗺 Favorite Places Together</h2>
+<div id="map"></div>
+
+<h2>🔴 Choose Your Wax Seal</h2>
+<div class="seals">
+    <span onclick="selectSeal(this)">🌹</span>
+    <span onclick="selectSeal(this)">❤️</span>
+    <span onclick="selectSeal(this)">💌</span>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<script>
+
+/* Falling hearts */
+for(let i=0;i<30;i++){
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="❤️";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.animationDuration=(3+Math.random()*5)+"s";
+    heart.style.fontSize=(15+Math.random()*20)+"px";
+    document.body.appendChild(heart);
+}
+
+/* Envelope */
+function openEnvelope(){
+    let env=document.getElementById("envelope");
+    env.classList.toggle("open");
+    document.getElementById("displayMessage").innerText=
+        document.getElementById("userMessage").value;
+}
+
+/* Poem Generator */
+function generatePoem(){
+    const poems=[
+        "In your eyes, I found my forever.",
+        "Every heartbeat whispers your name.",
+        "With you, love blooms endlessly.",
+        "Our souls dance in perfect harmony."
+    ];
+    document.getElementById("poem").innerText=
+        poems[Math.floor(Math.random()*poems.length)];
+}
+
+/* Music Toggle */
+function toggleMusic(){
+    let music=document.getElementById("music");
+    if(music.paused) music.play();
+    else music.pause();
+}
+
+/* Gallery Upload */
+function loadImages(event){
+    let gallery=document.getElementById("gallery");
+    for(let file of event.target.files){
+        let img=document.createElement("img");
+        img.src=URL.createObjectURL(file);
+        gallery.appendChild(img);
+    }
+}
+
+/* Countdown */
+function updateCountdown(){
+    const valentine=new Date("Feb 14, 2026 00:00:00").getTime();
+    const now=new Date().getTime();
+    const distance=valentine-now;
+    const days=Math.floor(distance/(1000*60*60*24));
+    document.getElementById("countdown").innerText=
+        "Countdown to Valentine's Day: "+days+" days 💕";
+}
+setInterval(updateCountdown,1000);
+
+/* Map */
+var map=L.map('map').setView([14.5995,120.9842],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+map.on('click',function(e){
+    L.marker(e.latlng).addTo(map);
+});
+
+/* Wax Seal */
+function selectSeal(el){
+    document.querySelectorAll(".seals span").forEach(s=>s.classList.remove("selected"));
+    el.classList.add("selected");
+}
+
+</script>
+
+</body>
+</html>
